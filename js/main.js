@@ -23,7 +23,8 @@
     selectedCity: H.CITIES.find(c => c.id === "tokyo") || H.CITIES[0],
     spawnedSuns: [],
     prevRealSunUp: null,
-    sunriseTriggered: false
+    sunriseTriggered: false,
+    isRoot: false
   };
 
   const synth = new H.HaruNoUmiSynth();
@@ -47,7 +48,9 @@
     const nextBgmCmd = synth.enabled ? "bgm off" : "bgm on";
     dom.qcmdBgm.dataset.cmd = nextBgmCmd;
     dom.qcmdBgm.textContent = nextBgmCmd;
-    dom.termPrompt.textContent = `hatsuhino.de@${state.selectedCity.id}:~$`;
+    const user = state.isRoot ? "root" : "hatsuhino.de";
+    const sigil = state.isRoot ? "#" : "$";
+    dom.termPrompt.textContent = `${user}@${state.selectedCity.id}:~${sigil}`;
   }
 
   const actions = {
@@ -98,6 +101,10 @@
       state.prevRealSunUp = null;
       state.sunriseTriggered = false;
       synth.stopPlaying();
+      updateStatusUI();
+    },
+    setRoot(isRoot) {
+      state.isRoot = isRoot;
       updateStatusUI();
     }
   };

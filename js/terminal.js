@@ -20,7 +20,7 @@
     function showGeneralHelp() {
       appendLog("city <name>    : sync with world city ('city --help' for list)", "log-dim");
       appendLog("bgm <on|off>   : control chiptune BGM", "log-dim");
-      appendLog("sunrise        : trigger instant 1.0s sunrise", "log-dim");
+      appendLog("sunrise        : trigger sunrise immediately", "log-dim");
       appendLog("reset / clear  : back to real-time sync / clear log", "log-dim");
     }
 
@@ -52,8 +52,16 @@
         case "dopa":
         case "d":
         case "sun":
-          appendLog("NAME: sunrise - trigger instant 1.0s sunrise", "log-dim");
-          appendLog("USAGE: sunrise", "log-dim");
+          appendLog("NAME: sunrise - trigger sunrise immediately", "log-dim");
+          appendLog("USAGE: sudo sunrise", "log-dim");
+          break;
+        case "sudo":
+          appendLog("NAME: sudo - execute a command as root", "log-dim");
+          appendLog("USAGE: sudo <command>", "log-dim");
+          break;
+        case "su":
+          appendLog("NAME: su - switch user (defaults to root)", "log-dim");
+          appendLog("USAGE: su [root | hatsuhino.de]", "log-dim");
           break;
         case "city":
         case "loc":
@@ -98,7 +106,23 @@
 
       appendLog(`${termPrompt.textContent} ${trimmed}`, "log-cmd");
 
-      const parts = trimmed.split(/\s+/);
+      let parts = trimmed.split(/\s+/);
+      let elevated = state.isRoot;
+
+      if (parts[0].toLowerCase() === "sudo") {
+        const subArg = parts.slice(1).join(" ");
+        if (!subArg) {
+          appendLog("usage: sudo <command>", "log-err");
+          return;
+        }
+        if (subArg === "--help" || subArg === "-h") {
+          showCommandHelp("sudo");
+          return;
+        }
+        elevated = true;
+        parts = parts.slice(1);
+      }
+
       const cmd = parts[0].toLowerCase();
       const arg = parts.slice(1).join(" ");
       const isHelpFlag = arg === "--help" || arg === "-h";
@@ -116,13 +140,51 @@
             showCommandHelp("sunrise");
             return;
           }
+          if (!elevated) {
+            appendLog("sunrise: permission denied (try 'sudo sunrise')", "log-err");
+            return;
+          }
           const count = arg ? parseInt(arg, 10) : 1;
           if (Number.isNaN(count) || count < 1) {
-            appendLog("usage: sunrise", "log-err");
+            appendLog("usage: sudo sunrise", "log-err");
             return;
           }
           actions.spawnSuns(count);
-          appendLog("sunrise: triggered for DOPAGAKI", "log-ok");
+          appendLog("sunrise: triggered for DOPAGAKI who can't wait for sunrise", "log-ok");
+          break;
+        }
+
+        case "su": {
+          if (isHelpFlag) {
+            showCommandHelp("su");
+            return;
+          }
+          const target = arg.toLowerCase();
+          if (!target || target === "-" || target === "root") {
+            actions.setRoot(true);
+            appendLog("switched to root", "log-ok");
+          } else if (target === "hatsuhino.de") {
+            actions.setRoot(false);
+            appendLog("switched to hatsuhino.de", "log-ok");
+          } else {
+            appendLog(`su: user ${arg} does not exist`, "log-err");
+          }
+          break;
+        }
+
+        case "exit":
+        case "logout": {
+          if (state.isRoot) {
+            actions.setRoot(false);
+            appendLog("logout", "log-dim");
+          } else {
+            appendLog("cannot exit hatsuhino.de", "log-dim");
+          }
+          break;
+        }
+
+        case "whoami": {
+          appendLog(state.isRoot ? "root" : "hatsuhino.de", "log-dim");
           break;
         }
 
@@ -212,7 +274,7 @@
       }
     }
 
-    const BASE_CMDS = ["help", "city", "bgm", "sunrise", "reset", "clear", "man"];
+    const BASE_CMDS = ["help", "city", "bgm", "sunrise", "sudo", "su", "reset", "clear", "man"];
     termInput.addEventListener("keydown", (e) => {
       if (e.key === "ArrowUp") {
         if (cmdHistory.length > 0 && historyIdx > 0) {
@@ -235,7 +297,10 @@
         const parts = val.split(/\s+/);
         if (parts.length === 1) {
           const match = BASE_CMDS.find(c => c.startsWith(parts[0].toLowerCase()));
-          if (match) termInput.value = match + (["city", "bgm", "man"].includes(match) ? " " : "");
+          if (match) termInput.value = match + (["city", "bgm", "sudo", "man"].includes(match) ? " " : "");
+        } else if (parts[0].toLowerCase() === "sudo" && parts.length === 2) {
+          const match = ["sunrise", "su", "city", "bgm", "reset"].find(c => c.startsWith(parts[1].toLowerCase()));
+          if (match) termInput.value = `sudo ${match}`;
         } else if (parts[0].toLowerCase() === "city" && parts.length === 2) {
           const sub = parts[1].toLowerCase();
           if ("--help".startsWith(sub) && sub.startsWith("-")) {
@@ -248,7 +313,7 @@
           const match = ["on", "off"].find(s => s.startsWith(parts[1].toLowerCase()));
           if (match) termInput.value = `bgm ${match}`;
         } else if (parts[0].toLowerCase() === "man" && parts.length === 2) {
-          const match = ["city", "bgm", "sunrise", "reset", "clear"].find(s => s.startsWith(parts[1].toLowerCase()));
+          const match = ["city", "bgm", "sunrise", "sudo", "su", "reset", "clear"].find(s => s.startsWith(parts[1].toLowerCase()));
           if (match) termInput.value = `man ${match}`;
         }
       }
