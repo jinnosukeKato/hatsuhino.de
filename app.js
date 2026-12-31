@@ -87,9 +87,9 @@
     constructor() {
       this.ctx = null;
       this.master = null;
+      this.enabled = true;
       this.playing = false;
       this.userMuted = false;
-      this.userForcedOn = false;
       this.timer = null;
       this.step = 0;
 
@@ -222,41 +222,36 @@
       this.step++;
     }
 
-    start(isUserAction = false) {
+    startPlaying() {
       this.init();
-      if (isUserAction) {
-        this.userMuted = false;
-        this.userForcedOn = true;
-      }
       if (this.playing) return;
       this.playing = true;
       if (this.ctx.state === "suspended") {
-        this.ctx.resume().then(() => this.tick());
+        this.ctx.resume().then(() => {
+          if (this.playing) this.tick();
+        });
       } else {
         this.tick();
       }
       this.timer = setInterval(() => this.tick(), this.stepMs);
     }
 
-    stop(isUserAction = true) {
+    stopPlaying() {
       this.playing = false;
-      if (isUserAction) {
-        this.userMuted = true;
-        this.userForcedOn = false;
-      }
       if (this.timer) {
         clearInterval(this.timer);
         this.timer = null;
       }
     }
 
-    toggle() {
-      if (this.playing) {
-        this.stop(true);
+    setEnabled(on) {
+      this.enabled = on;
+      this.userMuted = !on;
+      if (on) {
+        this.init();
       } else {
-        this.start();
+        this.stopPlaying();
       }
-      return this.playing;
     }
   }
 
@@ -436,14 +431,14 @@
 
     updateSkyGradient(displayAlt);
 
-    // Auto-start BGM once the sun rises above the horizon (unless user muted it)
+    // Play BGM only while the sun is up and BGM is enabled
     const isSunUp = displayAlt >= -0.833 || dopagakiSuns.length > 0;
-    if (isSunUp && !synth.playing && !synth.userMuted) {
-      synth.start(false);
-      updateStatusUI();
-    } else if (!isSunUp && synth.playing && !synth.userForcedOn) {
-      synth.stop(false);
-      updateStatusUI();
+    if (isSunUp && synth.enabled) {
+      if (!synth.playing) {
+        synth.startPlaying();
+      }
+    } else if ((!isSunUp || !synth.enabled) && synth.playing) {
+      synth.stopPlaying();
     }
 
     const starAlpha = Math.max(0, Math.min(1, (-displayAlt - 1) / 8));
@@ -609,9 +604,9 @@
       stMode.classList.remove("unsync");
       qcmdReset.style.display = "none";
     }
-    stBgm.textContent = synth.playing ? "BGM:ON" : "BGM:OFF";
-    stBgm.style.color = synth.playing ? "#fde68a" : "";
-    const nextBgmCmd = synth.playing ? "bgm off" : "bgm on";
+    stBgm.textContent = synth.enabled ? "BGM:ON" : "BGM:OFF";
+    stBgm.style.color = synth.enabled ? "#fde68a" : "";
+    const nextBgmCmd = synth.enabled ? "bgm off" : "bgm on";
     qcmdBgm.dataset.cmd = nextBgmCmd;
     qcmdBgm.textContent = nextBgmCmd;
     termPrompt.textContent = `hatsuhino.de@${selectedCity.id}:~$`;
@@ -636,8 +631,8 @@
         radius
       });
     }
-    if (!synth.userMuted) {
-      synth.start(false);
+    if (synth.enabled) {
+      synth.startPlaying();
     }
     synth.playSunPopSE(dopagakiSuns.length);
     updateStatusUI();
@@ -773,15 +768,22 @@
         }
         const sub = arg.toLowerCase();
         if (sub === "on") {
-          synth.start(true);
+          synth.setEnabled(true);
+          const realAlt = getSolarElevation(new Date(), selectedCity.lat, selectedCity.lon);
+          const isSunUp = realAlt >= -0.833 || dopagakiSuns.length > 0;
+          if (isSunUp) {
+            synth.startPlaying();
+          }
+          updateStatusUI();
+          appendLog(isSunUp ? "BGM: ON" : "BGM: ON (waiting for sunrise)", "log-ok");
         } else if (sub === "off") {
-          synth.stop(true);
+          synth.setEnabled(false);
+          updateStatusUI();
+          appendLog("BGM: OFF", "log-ok");
         } else {
           appendLog("usage: bgm <on|off>", "log-err");
           return;
         }
-        updateStatusUI();
-        appendLog(`BGM: ${synth.playing ? "ON" : "OFF"}`, "log-ok");
         break;
       }
 
