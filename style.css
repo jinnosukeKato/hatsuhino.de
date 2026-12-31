@@ -143,9 +143,9 @@ body::after {
   letter-spacing: 0.04em;
 }
 
-.st-mode.dopagaki {
-  background: var(--dopamine);
-  color: #fff;
+.st-mode.unsync {
+  background: rgba(148, 163, 184, 0.22);
+  color: var(--ui-dim);
 }
 
 /* Command output log */

@@ -330,8 +330,6 @@
   const stTime = document.getElementById("st-time");
   const stAlt = document.getElementById("st-alt");
   const stCountdown = document.getElementById("st-countdown");
-  const stSunsWrap = document.getElementById("st-suns-wrap");
-  const stSuns = document.getElementById("st-suns");
   const stBgm = document.getElementById("st-bgm");
   const termLog = document.getElementById("term-log");
   const termForm = document.getElementById("term-form");
@@ -574,7 +572,7 @@
     stTime.textContent = formatCityTime(now, selectedCity.tz);
     stAlt.textContent = `${displayAlt >= 0 ? "+" : ""}${displayAlt.toFixed(1)}°`;
     stCountdown.textContent = dopagakiSuns.length > 0
-      ? "1.0s INSTANT SUNRISE"
+      ? "--:--:--"
       : formatCountdown(selectedCity.sunrise2027 - now.getTime());
 
     requestAnimationFrame(render);
@@ -599,15 +597,12 @@
 
   function updateStatusUI() {
     if (dopagakiSuns.length > 0) {
-      stMode.textContent = `DOPAGAKI x${dopagakiSuns.length}`;
-      stMode.classList.add("dopagaki");
-      stSunsWrap.style.display = "inline";
-      stSuns.textContent = String(dopagakiSuns.length);
+      stMode.textContent = "UNSYNC";
+      stMode.classList.add("unsync");
       qcmdReset.style.display = "inline-block";
     } else {
       stMode.textContent = "SYNC";
-      stMode.classList.remove("dopagaki");
-      stSunsWrap.style.display = "none";
+      stMode.classList.remove("unsync");
       qcmdReset.style.display = "none";
     }
     stBgm.textContent = synth.playing ? "BGM:ON" : "BGM:OFF";
@@ -642,7 +637,7 @@
     }
     synth.playSunPopSE(dopagakiSuns.length);
     updateStatusUI();
-    appendLog(`dopagaki: +${n} sun${n > 1 ? "s" : ""} (total: ${dopagakiSuns.length})`, "log-ok");
+    appendLog("dopagaki: sunrise triggered", "log-ok");
   }
 
   function findCity(query) {
@@ -674,7 +669,7 @@
       case "d":
       case "sun":
         appendLog("NAME: dopagaki - trigger instant 1.0s sunrise", "log-dim");
-        appendLog("USAGE: dopagaki [count (1-20)]  — spawns additional suns on each run", "log-dim");
+        appendLog("USAGE: dopagaki", "log-dim");
         break;
       case "city":
       case "loc":
