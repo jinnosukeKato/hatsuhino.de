@@ -21,13 +21,10 @@
 
   function findCity(query) {
     const q = query.toLowerCase();
-    return CITIES.find(c =>
-      c.id === q ||
-      c.short.toLowerCase() === q ||
-      c.name.toLowerCase() === q ||
-      c.id.startsWith(q) ||
-      c.short.toLowerCase().includes(q) ||
-      c.name.toLowerCase().includes(q)
+    return (
+      CITIES.find(c => c.id === q || c.short.toLowerCase() === q || c.name.toLowerCase() === q) ||
+      CITIES.find(c => c.id.startsWith(q) || c.short.toLowerCase().startsWith(q) || c.name.toLowerCase().startsWith(q)) ||
+      CITIES.find(c => c.short.toLowerCase().includes(q) || c.name.toLowerCase().includes(q))
     );
   }
 
