@@ -106,12 +106,15 @@
 
   const terminal = H.createTerminal({ dom, state, actions });
 
-  // Clicking empty stage focuses terminal input (desktop) & unlocks audio context
-  document.addEventListener("pointerdown", (e) => {
+  // Unlock audio on first pointer interaction
+  document.addEventListener("pointerdown", () => {
     actions.unlockAudio();
-    if (!e.target.closest(".terminal") && window.innerWidth > 600) {
-      dom.termInput.focus();
-    }
+  });
+
+  // Focus terminal input when clicking anywhere (unless selecting text)
+  document.addEventListener("click", () => {
+    if (window.getSelection && window.getSelection().toString()) return;
+    dom.termInput.focus();
   });
 
   function render(nowMs) {
@@ -185,6 +188,7 @@
   // Initial welcome message
   updateStatusUI();
   terminal.appendLog("hatsuhino.de", "log-dim");
+  dom.termInput.focus();
 
   requestAnimationFrame(render);
 })();
