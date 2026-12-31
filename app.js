@@ -89,6 +89,7 @@
       this.master = null;
       this.playing = false;
       this.userMuted = false;
+      this.userForcedOn = false;
       this.timer = null;
       this.step = 0;
 
@@ -221,18 +222,24 @@
       this.step++;
     }
 
-    start() {
+    start(isUserAction = false) {
       this.init();
+      if (isUserAction) {
+        this.userMuted = false;
+        this.userForcedOn = true;
+      }
       if (this.playing) return;
       this.playing = true;
-      this.userMuted = false;
       this.tick();
       this.timer = setInterval(() => this.tick(), this.stepMs);
     }
 
     stop(isUserAction = true) {
       this.playing = false;
-      if (isUserAction) this.userMuted = true;
+      if (isUserAction) {
+        this.userMuted = true;
+        this.userForcedOn = false;
+      }
       if (this.timer) {
         clearInterval(this.timer);
         this.timer = null;
@@ -427,6 +434,16 @@
 
     updateSkyGradient(displayAlt);
 
+    // Auto-start BGM once the sun rises above the horizon (unless user muted it)
+    const isSunUp = displayAlt >= -0.833;
+    if (isSunUp && !synth.playing && !synth.userMuted) {
+      synth.start(false);
+      updateStatusUI();
+    } else if (!isSunUp && synth.playing && !synth.userForcedOn) {
+      synth.stop(false);
+      updateStatusUI();
+    }
+
     const starAlpha = Math.max(0, Math.min(1, (-displayAlt - 1) / 8));
     const lines = [];
     const sunChars = [".", ":", "-", "=", "+", "*", "#", "%", "@"];
@@ -620,6 +637,9 @@
         radius
       });
     }
+    if (!synth.userMuted) {
+      synth.start(false);
+    }
     synth.playSunPopSE(dopagakiSuns.length);
     updateStatusUI();
     appendLog(`dopagaki: +${n} sun${n > 1 ? "s" : ""} (total: ${dopagakiSuns.length})`, "log-ok");
@@ -754,7 +774,7 @@
         }
         const sub = arg.toLowerCase();
         if (sub === "on") {
-          synth.start();
+          synth.start(true);
         } else if (sub === "off") {
           synth.stop(true);
         } else {
