@@ -230,7 +230,11 @@
       }
       if (this.playing) return;
       this.playing = true;
-      this.tick();
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().then(() => this.tick());
+      } else {
+        this.tick();
+      }
       this.timer = setInterval(() => this.tick(), this.stepMs);
     }
 
@@ -433,7 +437,7 @@
     updateSkyGradient(displayAlt);
 
     // Auto-start BGM once the sun rises above the horizon (unless user muted it)
-    const isSunUp = displayAlt >= -0.833;
+    const isSunUp = displayAlt >= -0.833 || dopagakiSuns.length > 0;
     if (isSunUp && !synth.playing && !synth.userMuted) {
       synth.start(false);
       updateStatusUI();
