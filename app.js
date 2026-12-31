@@ -395,6 +395,7 @@
   const termPrompt = document.getElementById("term-prompt");
   const quickCmds = document.getElementById("quick-cmds");
   const qcmdBgm = document.getElementById("qcmd-bgm");
+  const qcmdReset = document.getElementById("qcmd-reset");
 
   function fitCanvas() {
     const w = stageEl.clientWidth - 8;
@@ -656,9 +657,11 @@
     if (dopagakiSuns.length > 0) {
       stMode.textContent = "UNSYNC";
       stMode.classList.add("unsync");
+      qcmdReset.style.display = "inline-block";
     } else {
       stMode.textContent = "SYNC";
       stMode.classList.remove("unsync");
+      qcmdReset.style.display = "none";
     }
     stBgm.textContent = synth.enabled ? "BGM:ON" : "BGM:OFF";
     stBgm.style.color = synth.enabled ? "#fde68a" : "";
@@ -705,6 +708,13 @@
       c.short.toLowerCase().includes(q) ||
       c.name.toLowerCase().includes(q)
     );
+  }
+
+  function showGeneralHelp() {
+    appendLog("city <name>    : sync with world city ('city --help' for list)", "log-dim");
+    appendLog("bgm <on|off>   : control chiptune BGM", "log-dim");
+    appendLog("sunrise        : trigger instant 1.0s sunrise", "log-dim");
+    appendLog("reset / clear  : back to real-time sync / clear log", "log-dim");
   }
 
   function showCityHelp() {
@@ -872,13 +882,24 @@
         break;
       }
 
+      case "help":
+      case "?":
+      case "h": {
+        if (!arg) {
+          showGeneralHelp();
+        } else {
+          showCommandHelp(arg.toLowerCase());
+        }
+        break;
+      }
+
       default:
-        appendLog(`command not found: ${cmd}`, "log-err");
+        appendLog(`command not found: ${cmd} (type 'help' for commands)`, "log-err");
     }
   }
 
   // Tab completion
-  const BASE_CMDS = ["city", "bgm", "sunrise", "reset", "clear", "man"];
+  const BASE_CMDS = ["help", "city", "bgm", "sunrise", "reset", "clear", "man"];
   termInput.addEventListener("keydown", (e) => {
     if (e.key === "ArrowUp") {
       if (cmdHistory.length > 0 && historyIdx > 0) {
