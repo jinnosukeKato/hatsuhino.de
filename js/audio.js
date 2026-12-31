@@ -75,7 +75,7 @@
         144: [[76, 14, 0]]
       };
       this.melodyLength = 160;
-      this.stepMs = 235; // BPM ~64 (16th note)
+      this.stepMs = 275; // BPM ~55 (16th note)
     }
 
     init() {
