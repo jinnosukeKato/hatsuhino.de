@@ -28,7 +28,9 @@
   // App state
   const state = {
     selectedCity: H.CITIES.find(c => c.id === "tokyo") || H.CITIES[0],
-    dopagakiSuns: []
+    dopagakiSuns: [],
+    prevRealSunUp: null,
+    sunriseTriggered: false
   };
 
   const synth = new H.HaruNoUmiSynth();
@@ -74,6 +76,7 @@
           radius
         });
       }
+      state.sunriseTriggered = true;
       if (synth.enabled) {
         synth.startPlaying();
       }
@@ -82,20 +85,26 @@
     },
     setCity(city) {
       state.selectedCity = city;
+      state.prevRealSunUp = null;
+      if (state.dopagakiSuns.length === 0) {
+        state.sunriseTriggered = false;
+        synth.stopPlaying();
+      }
       updateStatusUI();
     },
     setBgm(on) {
       synth.setEnabled(on);
-      const realAlt = H.getSolarElevation(new Date(), state.selectedCity.lat, state.selectedCity.lon);
-      const isSunUp = realAlt >= -0.833 || state.dopagakiSuns.length > 0;
-      if (on && isSunUp) {
+      if (on && state.sunriseTriggered) {
         synth.startPlaying();
       }
       updateStatusUI();
-      return isSunUp;
+      return state.sunriseTriggered;
     },
     resetSuns() {
       state.dopagakiSuns = [];
+      state.prevRealSunUp = null;
+      state.sunriseTriggered = false;
+      synth.stopPlaying();
       updateStatusUI();
     }
   };
@@ -144,13 +153,22 @@
 
     renderer.drawFrame(activeSuns, displayAlt, tSec);
 
-    // Play BGM only while the sun is up and BGM is enabled
-    const isSunUp = displayAlt >= -0.833 || state.dopagakiSuns.length > 0;
-    if (isSunUp && synth.enabled) {
+    // Trigger BGM only when the sun crosses from below to above the horizon (or via sunrise command)
+    if (state.dopagakiSuns.length === 0) {
+      const realSunUp = realAlt >= -0.833;
+      if (state.prevRealSunUp === false && realSunUp) {
+        state.sunriseTriggered = true;
+      } else if (!realSunUp) {
+        state.sunriseTriggered = false;
+      }
+      state.prevRealSunUp = realSunUp;
+    }
+
+    if (state.sunriseTriggered && synth.enabled) {
       if (!synth.playing) {
         synth.startPlaying();
       }
-    } else if ((!isSunUp || !synth.enabled) && synth.playing) {
+    } else if ((!state.sunriseTriggered || !synth.enabled) && synth.playing) {
       synth.stopPlaying();
     }
 
