@@ -212,7 +212,6 @@
       }
     }
 
-    // Tab completion & command history
     const BASE_CMDS = ["help", "city", "bgm", "sunrise", "reset", "clear", "man"];
     termInput.addEventListener("keydown", (e) => {
       if (e.key === "ArrowUp") {
@@ -270,7 +269,7 @@
       termInput.focus();
     });
 
-    return { appendLog, executeCommand };
+    return { appendLog };
   }
 
   H.createTerminal = createTerminal;

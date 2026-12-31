@@ -25,7 +25,6 @@
     return Math.asin(Math.max(-1, Math.min(1, sinAlt))) * DEG;
   }
 
-  // Find the next upward crossing of -0.833° after fromDate (works for any date/season)
   function computeNextSunrise(city, fromDate = new Date()) {
     const startMs = fromDate.getTime();
     const step = 10 * 60 * 1000;
@@ -93,7 +92,6 @@
   }
 
   H.getSolarElevation = getSolarElevation;
-  H.computeNextSunrise = computeNextSunrise;
   H.getNextSunrise = getNextSunrise;
   H.formatCountdown = formatCountdown;
   H.formatCityTime = formatCityTime;

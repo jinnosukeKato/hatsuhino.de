@@ -1,7 +1,6 @@
 (() => {
   const H = window.Hatsuhino;
 
-  // DOM references
   const dom = {
     canvasEl: document.getElementById("aa-canvas"),
     stageEl: document.getElementById("stage"),
@@ -20,10 +19,9 @@
     qcmdReset: document.getElementById("qcmd-reset")
   };
 
-  // App state
   const state = {
     selectedCity: H.CITIES.find(c => c.id === "tokyo") || H.CITIES[0],
-    dopagakiSuns: [],
+    spawnedSuns: [],
     prevRealSunUp: null,
     sunriseTriggered: false
   };
@@ -35,7 +33,7 @@
   renderer.fitCanvas();
 
   function updateStatusUI() {
-    if (state.dopagakiSuns.length > 0) {
+    if (state.spawnedSuns.length > 0) {
       dom.stMode.textContent = "UNSYNC";
       dom.stMode.classList.add("unsync");
       dom.qcmdReset.style.display = "inline-block";
@@ -59,12 +57,12 @@
     spawnSuns(count = 1) {
       const n = Math.max(1, Math.min(20, count));
       for (let i = 0; i < n; i++) {
-        const isFirst = state.dopagakiSuns.length === 0;
+        const isFirst = state.spawnedSuns.length === 0;
         const cx = isFirst ? renderer.COLS / 2 : 8 + Math.random() * (renderer.COLS - 16);
         const targetAlt = isFirst ? 10.0 : 6.0 + Math.random() * 11.5;
         const radius = isFirst ? 3.6 : 2.6 + Math.random() * 1.5;
 
-        state.dopagakiSuns.push({
+        state.spawnedSuns.push({
           cx,
           startTime: performance.now() + i * 70,
           targetAlt,
@@ -75,13 +73,13 @@
       if (synth.enabled) {
         synth.startPlaying();
       }
-      synth.playSunPopSE(state.dopagakiSuns.length);
+      synth.playSunPopSE(state.spawnedSuns.length);
       updateStatusUI();
     },
     setCity(city) {
       state.selectedCity = city;
       state.prevRealSunUp = null;
-      if (state.dopagakiSuns.length === 0) {
+      if (state.spawnedSuns.length === 0) {
         state.sunriseTriggered = false;
         synth.stopPlaying();
       }
@@ -96,7 +94,7 @@
       return state.sunriseTriggered;
     },
     resetSuns() {
-      state.dopagakiSuns = [];
+      state.spawnedSuns = [];
       state.prevRealSunUp = null;
       state.sunriseTriggered = false;
       synth.stopPlaying();
@@ -106,12 +104,7 @@
 
   const terminal = H.createTerminal({ dom, state, actions });
 
-  // Unlock audio on first pointer interaction
-  document.addEventListener("pointerdown", () => {
-    actions.unlockAudio();
-  });
-
-  // Focus terminal input when clicking anywhere (unless selecting text)
+  document.addEventListener("pointerdown", actions.unlockAudio);
   document.addEventListener("click", () => {
     if (window.getSelection && window.getSelection().toString()) return;
     dom.termInput.focus();
@@ -125,7 +118,7 @@
     const activeSuns = [];
     let displayAlt = realAlt;
 
-    if (state.dopagakiSuns.length === 0) {
+    if (state.spawnedSuns.length === 0) {
       activeSuns.push({
         cx: renderer.COLS / 2,
         cy: renderer.altToRow(realAlt),
@@ -134,7 +127,7 @@
       });
     } else {
       let maxAlt = -14;
-      for (const s of state.dopagakiSuns) {
+      for (const s of state.spawnedSuns) {
         const p = Math.min(1, (nowMs - s.startTime) / 1000);
         const eased = renderer.easeOutCubic(p);
         const curAlt = renderer.lerp(-4, s.targetAlt, eased);
@@ -151,8 +144,7 @@
 
     renderer.drawFrame(activeSuns, displayAlt, tSec);
 
-    // Trigger BGM only when the sun crosses from below to above the horizon (or via sunrise command)
-    if (state.dopagakiSuns.length === 0) {
+    if (state.spawnedSuns.length === 0) {
       const realSunUp = realAlt >= -0.833;
       if (state.prevRealSunUp === false && realSunUp) {
         state.sunriseTriggered = true;
@@ -173,7 +165,7 @@
     dom.stCity.textContent = state.selectedCity.short;
     dom.stTime.textContent = H.formatCityTime(now, state.selectedCity.tz);
     dom.stAlt.textContent = `${displayAlt >= 0 ? "+" : ""}${displayAlt.toFixed(1)}°`;
-    if (state.dopagakiSuns.length > 0) {
+    if (state.spawnedSuns.length > 0) {
       dom.stCountdown.textContent = "--:--:--";
     } else if (realAlt >= -0.833 && realAlt < 1.5 && state.sunriseTriggered) {
       dom.stCountdown.textContent = "SUNRISE IN PROGRESS";
@@ -185,7 +177,6 @@
     requestAnimationFrame(render);
   }
 
-  // Initial welcome message
   updateStatusUI();
   terminal.appendLog("hatsuhino.de", "log-dim");
   dom.termInput.focus();

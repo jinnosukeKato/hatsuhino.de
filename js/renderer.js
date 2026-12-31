@@ -35,8 +35,6 @@
   }
 
   function altToRow(alt) {
-    // At sunrise (alt = -0.833°), cy ≈ 20.0 so the sun's top edge (radius 3.6 + halo)
-    // first touches the row directly above the horizon (y = 16) right at countdown 00:00:00.
     const clamped = Math.max(-8, Math.min(19, alt));
     return HORIZON_ROW + 2.32 - (clamped / 15) * 12.2;
   }
@@ -97,8 +95,6 @@
     if (key === lastFaviconKey) return;
     lastFaviconKey = key;
 
-    // Map solar altitude to sun center Y in 16x16 SVG (horizon at y=11, radius=3.4)
-    // At alt = -0.833°, sunY = 14.4 so its top edge touches y=11 right at sunrise.
     const sunY = (14.4 - ((Math.max(-0.833, Math.min(18, bucket)) + 0.833) / 18.833) * 9.6).toFixed(1);
     const sunVisible = bucket >= -1.0;
     const isNight = bucket < -3;
@@ -268,7 +264,7 @@
       canvasEl.innerHTML = lines.join("\n");
     }
 
-    return { COLS, ROWS, fitCanvas, drawFrame, altToRow, easeOutCubic, lerp };
+    return { COLS, fitCanvas, drawFrame, altToRow, easeOutCubic, lerp };
   }
 
   H.createRenderer = createRenderer;

@@ -7,7 +7,6 @@
   --ui-text: #e2e8f0;
   --ui-dim: #94a3b8;
   --accent: #ff8c42;
-  --dopamine: #ff4d79;
   --green: #4ade80;
 }
 
@@ -164,7 +163,8 @@ body::after {
   word-break: break-word;
 }
 
-.log-cmd {
+.log-cmd,
+.log-dim {
   color: #94a3b8;
 }
 
@@ -174,10 +174,6 @@ body::after {
 
 .log-err {
   color: #f87171;
-}
-
-.log-dim {
-  color: #94a3b8;
 }
 
 /* Input prompt row */
@@ -243,18 +239,6 @@ body::after {
 
 .qcmd:active {
   transform: scale(0.96);
-}
-
-.qcmd-dopa {
-  color: #ffcf9e;
-  border-color: rgba(255, 110, 90, 0.55);
-  background: rgba(255, 77, 121, 0.14);
-}
-
-.qcmd-dopa:hover {
-  color: #fff;
-  border-color: #ff8c42;
-  background: rgba(255, 77, 121, 0.3);
 }
 
 @media (max-width: 600px) {
