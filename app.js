@@ -95,32 +95,66 @@
 
       this.m2f = m => 440 * Math.pow(2, (m - 69) / 12);
 
-      this.kotoPattern = [
-        50, 57, 62, 63, 67, 69, 74, 69,
-        67, 63, 62, 57, 50, 55, 57, 62,
-        50, 57, 62, 67, 69, 70, 74, 70,
-        69, 67, 62, 57, 55, 50, 57, 62
+      // Music: "Haru no Umi" (Michio Miyagi, 1929 / Public Domain)
+      // Score reference: https://github.com/uniskie/msx_music_data/blob/master/ndp/ndp-haru-no-umi.mml
+      // Opening 10 bars in 16th-note grid (BPM ~64, 1 bar = 16 steps)
+      // Koto motif per bar: [leadNote, 6-note run..., landingNote]
+      const KOTO_A = [52, [59, 62, 64, 69, 71, 69], 64];
+      const KOTO_B = [52, [59, 62, 64, 69, 71, 74], 76];
+      const KOTO_C = [52, [59, 62, 71, 74, 71, 69], 76];
+      const KOTO_D = [52, [59, 62, 76, 71, 69, 65], 64];
+      const KOTO_E = [52, [59, 62, 64, 65, 69, 71], 76];
+
+      this.kotoBars = [
+        KOTO_A, // Bar 1 (solo intro)
+        KOTO_B, // Bar 2 (solo intro)
+        KOTO_A, // Bar 3
+        KOTO_B, // Bar 4
+        KOTO_C, // Bar 5
+        KOTO_D, // Bar 6
+        KOTO_E, // Bar 7
+        KOTO_D, // Bar 8
+        KOTO_A, // Bar 9
+        KOTO_B  // Bar 10
       ];
 
+      // Shakuhachi melody: step -> array of [midi, durSteps, offsetSteps]
+      // D4=62, E4=64, G4=67, A4=69, B4=71, D5=74, E5=76, G5=79
       this.melodyMap = {
-        0: [69, 6],
-        6: [70, 2],
-        8: [69, 4],
-        12: [67, 4],
-        16: [62, 8],
-        24: [67, 3],
-        27: [69, 5],
-        32: [74, 6],
-        38: [75, 2],
-        40: [74, 4],
-        44: [70, 4],
-        48: [69, 8],
-        56: [67, 3],
-        59: [63, 2],
-        61: [62, 3]
+        // Bar 3: d5_e5--- g5. e5 d5 b4 a4
+        32: [[74, 0.5, 0], [76, 7.5, 0.5]],
+        40: [[79, 3, 0]],
+        43: [[76, 0.5, 0], [74, 0.5, 0.5]],
+        44: [[71, 2, 0]],
+        46: [[69, 2, 0]],
+        // Bar 4: b4---
+        48: [[71, 14, 0]],
+        // Bar 5: e4--- d4 e4 g4 a4
+        64: [[64, 12, 0]],
+        76: [[62, 1, 0]],
+        77: [[64, 1, 0]],
+        78: [[67, 1, 0]],
+        79: [[69, 1, 0]],
+        // Bar 6-7: b4.. a4 b4--- e5 d5-e5-d5(triplet) b4.. a4
+        80: [[71, 7, 0]],
+        87: [[69, 1, 0]],
+        88: [[71, 12, 0]],
+        100: [[76, 2, 0]],
+        102: [[74, 0.67, 0], [76, 0.67, 0.67], [74, 0.66, 1.34]],
+        104: [[71, 7, 0]],
+        111: [[69, 1, 0]],
+        // Bar 8-9: b4--- (r) e4 e5--- g5 e5 d5
+        112: [[71, 10, 0]],
+        124: [[64, 2, 0]],
+        126: [[76, 14, 0]],
+        140: [[79, 2, 0]],
+        142: [[76, 1, 0]],
+        143: [[74, 1, 0]],
+        // Bar 10: e5---
+        144: [[76, 14, 0]]
       };
-      this.melodyLength = 64;
-      this.stepMs = 210;
+      this.melodyLength = 160;
+      this.stepMs = 235; // BPM ~64 (16th note)
     }
 
     init() {
@@ -136,20 +170,22 @@
       }
     }
 
-    playKoto(midi, time) {
+    playKoto(midi, time, isAccent = false) {
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = "triangle";
       osc.frequency.setValueAtTime(this.m2f(midi), time);
 
+      const peak = isAccent ? 0.28 : 0.19;
+      const decay = isAccent ? 0.9 : 0.42;
       gain.gain.setValueAtTime(0.001, time);
-      gain.gain.linearRampToValueAtTime(0.28, time + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.55);
+      gain.gain.linearRampToValueAtTime(peak, time + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + decay);
 
       osc.connect(gain);
       gain.connect(this.master);
       osc.start(time);
-      osc.stop(time + 0.58);
+      osc.stop(time + decay + 0.03);
     }
 
     playShakuhachi(midi, durSec, time) {
@@ -159,22 +195,24 @@
 
       osc.type = "square";
       const freq = this.m2f(midi);
-      osc.frequency.setValueAtTime(freq * 0.97, time);
-      osc.frequency.linearRampToValueAtTime(freq, time + 0.08);
+      const attack = Math.min(0.08, durSec * 0.25);
+      osc.frequency.setValueAtTime(freq * (durSec > 0.3 ? 0.975 : 1.0), time);
+      osc.frequency.linearRampToValueAtTime(freq, time + attack);
 
       const lfo = this.ctx.createOscillator();
       const lfoGain = this.ctx.createGain();
-      lfo.frequency.value = 5.2;
-      lfoGain.gain.value = freq * 0.012;
+      lfo.frequency.value = 5.0;
+      lfoGain.gain.value = durSec > 0.35 ? freq * 0.011 : 0;
       lfo.connect(lfoGain);
       lfoGain.connect(osc.frequency);
 
       filter.type = "lowpass";
-      filter.frequency.value = 1400;
+      filter.frequency.value = 1250;
 
+      const releaseStart = Math.max(attack + 0.01, durSec - Math.min(0.12, durSec * 0.3));
       gain.gain.setValueAtTime(0.001, time);
-      gain.gain.linearRampToValueAtTime(0.22, time + 0.12);
-      gain.gain.setValueAtTime(0.19, time + Math.max(0.15, durSec - 0.12));
+      gain.gain.linearRampToValueAtTime(0.24, time + attack);
+      gain.gain.setValueAtTime(0.21, time + releaseStart);
       gain.gain.exponentialRampToValueAtTime(0.001, time + durSec);
 
       osc.connect(filter);
@@ -210,13 +248,33 @@
     tick() {
       if (!this.playing) return;
       const now = this.ctx.currentTime + 0.03;
+      const pos = this.step % this.melodyLength;
+      const barIdx = Math.floor(pos / 16);
+      const barPos = pos % 16;
+      const stepSec = this.stepMs / 1000;
 
-      const kotoMidi = this.kotoPattern[this.step % this.kotoPattern.length];
-      this.playKoto(kotoMidi, now);
+      // Koto motif ("ten, ... teteteteteten!")
+      const [leadMidi, runNotes, landMidi] = this.kotoBars[barIdx];
+      if (barPos === 0) {
+        this.playKoto(leadMidi, now, true);
+        // Pause 3.5 steps (~0.82s), then 6-note run at 0.75-step intervals leading cleanly into step 8
+        runNotes.forEach((midi, idx) => {
+          const offsetSec = (3.5 + idx * 0.75) * stepSec;
+          this.playKoto(midi, now + offsetSec, false);
+        });
+      } else if (barPos === 8) {
+        this.playKoto(landMidi, now, true);
+        this.playKoto(52, now, false);
+      }
 
-      const mel = this.melodyMap[this.step % this.melodyLength];
-      if (mel) {
-        this.playShakuhachi(mel[0], (mel[1] * this.stepMs) / 1000, now);
+      // Shakuhachi melody
+      const notes = this.melodyMap[pos];
+      if (notes) {
+        for (const [midi, durSteps, offsetSteps] of notes) {
+          const startAt = now + offsetSteps * stepSec;
+          const durSec = durSteps * stepSec;
+          this.playShakuhachi(midi, durSec, startAt);
+        }
       }
 
       this.step++;
@@ -238,6 +296,7 @@
 
     stopPlaying() {
       this.playing = false;
+      this.step = 0;
       if (this.timer) {
         clearInterval(this.timer);
         this.timer = null;
