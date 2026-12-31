@@ -76,12 +76,19 @@
     };
   }
 
+  const themeColorEl = document.querySelector('meta[name="theme-color"]');
+  let lastThemeColor = "";
+
   function updateSkyGradient(alt) {
     const colors = getSkyColors(alt);
     const root = document.documentElement.style;
     root.setProperty("--bg-top", colors.top);
     root.setProperty("--bg-mid", colors.mid);
     root.setProperty("--bg-bot", colors.bot);
+    if (themeColorEl && colors.top !== lastThemeColor) {
+      lastThemeColor = colors.top;
+      themeColorEl.content = colors.top;
+    }
     return colors;
   }
 
