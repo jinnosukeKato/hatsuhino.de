@@ -1,0 +1,172 @@
+(() => {
+  const H = window.Hatsuhino;
+
+  // Precompute 2027-01-01 sunrise timestamps for all cities
+  H.CITIES.forEach(c => {
+    c.sunrise2027 = H.computeFirstSunrise2027(c);
+  });
+
+  // DOM references
+  const dom = {
+    canvasEl: document.getElementById("aa-canvas"),
+    stageEl: document.getElementById("stage"),
+    stMode: document.getElementById("st-mode"),
+    stCity: document.getElementById("st-city"),
+    stTime: document.getElementById("st-time"),
+    stAlt: document.getElementById("st-alt"),
+    stCountdown: document.getElementById("st-countdown"),
+    stBgm: document.getElementById("st-bgm"),
+    termLog: document.getElementById("term-log"),
+    termForm: document.getElementById("term-form"),
+    termInput: document.getElementById("term-input"),
+    termPrompt: document.getElementById("term-prompt"),
+    quickCmds: document.getElementById("quick-cmds"),
+    qcmdBgm: document.getElementById("qcmd-bgm"),
+    qcmdReset: document.getElementById("qcmd-reset")
+  };
+
+  // App state
+  const state = {
+    selectedCity: H.CITIES.find(c => c.id === "tokyo") || H.CITIES[0],
+    dopagakiSuns: []
+  };
+
+  const synth = new H.HaruNoUmiSynth();
+  const renderer = H.createRenderer(dom.canvasEl, dom.stageEl);
+
+  window.addEventListener("resize", renderer.fitCanvas);
+  renderer.fitCanvas();
+
+  function updateStatusUI() {
+    if (state.dopagakiSuns.length > 0) {
+      dom.stMode.textContent = "UNSYNC";
+      dom.stMode.classList.add("unsync");
+      dom.qcmdReset.style.display = "inline-block";
+    } else {
+      dom.stMode.textContent = "SYNC";
+      dom.stMode.classList.remove("unsync");
+      dom.qcmdReset.style.display = "none";
+    }
+    dom.stBgm.textContent = synth.enabled ? "BGM:ON" : "BGM:OFF";
+    dom.stBgm.style.color = synth.enabled ? "#fde68a" : "";
+    const nextBgmCmd = synth.enabled ? "bgm off" : "bgm on";
+    dom.qcmdBgm.dataset.cmd = nextBgmCmd;
+    dom.qcmdBgm.textContent = nextBgmCmd;
+    dom.termPrompt.textContent = `hatsuhino.de@${state.selectedCity.id}:~$`;
+  }
+
+  const actions = {
+    unlockAudio() {
+      synth.init();
+    },
+    spawnSuns(count = 1) {
+      const n = Math.max(1, Math.min(20, count));
+      for (let i = 0; i < n; i++) {
+        const isFirst = state.dopagakiSuns.length === 0;
+        const cx = isFirst ? renderer.COLS / 2 : 8 + Math.random() * (renderer.COLS - 16);
+        const targetAlt = isFirst ? 7.5 : 3.5 + Math.random() * 11.5;
+        const radius = isFirst ? 3.6 : 2.6 + Math.random() * 1.5;
+
+        state.dopagakiSuns.push({
+          cx,
+          startTime: performance.now() + i * 70,
+          targetAlt,
+          radius
+        });
+      }
+      if (synth.enabled) {
+        synth.startPlaying();
+      }
+      synth.playSunPopSE(state.dopagakiSuns.length);
+      updateStatusUI();
+    },
+    setCity(city) {
+      state.selectedCity = city;
+      updateStatusUI();
+    },
+    setBgm(on) {
+      synth.setEnabled(on);
+      const realAlt = H.getSolarElevation(new Date(), state.selectedCity.lat, state.selectedCity.lon);
+      const isSunUp = realAlt >= -0.833 || state.dopagakiSuns.length > 0;
+      if (on && isSunUp) {
+        synth.startPlaying();
+      }
+      updateStatusUI();
+      return isSunUp;
+    },
+    resetSuns() {
+      state.dopagakiSuns = [];
+      updateStatusUI();
+    }
+  };
+
+  const terminal = H.createTerminal({ dom, state, actions });
+
+  // Clicking empty stage focuses terminal input (desktop) & unlocks audio context
+  document.addEventListener("pointerdown", (e) => {
+    actions.unlockAudio();
+    if (!e.target.closest(".terminal") && window.innerWidth > 600) {
+      dom.termInput.focus();
+    }
+  });
+
+  function render(nowMs) {
+    const now = new Date();
+    const tSec = nowMs / 1000;
+    const realAlt = H.getSolarElevation(now, state.selectedCity.lat, state.selectedCity.lon);
+
+    const activeSuns = [];
+    let displayAlt = realAlt;
+
+    if (state.dopagakiSuns.length === 0) {
+      activeSuns.push({
+        cx: renderer.COLS / 2,
+        cy: renderer.altToRow(realAlt),
+        radius: 3.6,
+        alt: realAlt
+      });
+    } else {
+      let maxAlt = -14;
+      for (const s of state.dopagakiSuns) {
+        const p = Math.min(1, (nowMs - s.startTime) / 1000);
+        const eased = renderer.easeOutCubic(p);
+        const curAlt = renderer.lerp(-8, s.targetAlt, eased);
+        if (curAlt > maxAlt) maxAlt = curAlt;
+        activeSuns.push({
+          cx: s.cx,
+          cy: renderer.altToRow(curAlt),
+          radius: s.radius,
+          alt: curAlt
+        });
+      }
+      displayAlt = maxAlt;
+    }
+
+    renderer.drawFrame(activeSuns, displayAlt, tSec);
+
+    // Play BGM only while the sun is up and BGM is enabled
+    const isSunUp = displayAlt >= -0.833 || state.dopagakiSuns.length > 0;
+    if (isSunUp && synth.enabled) {
+      if (!synth.playing) {
+        synth.startPlaying();
+      }
+    } else if ((!isSunUp || !synth.enabled) && synth.playing) {
+      synth.stopPlaying();
+    }
+
+    dom.stCity.textContent = state.selectedCity.short;
+    dom.stTime.textContent = H.formatCityTime(now, state.selectedCity.tz);
+    dom.stAlt.textContent = `${displayAlt >= 0 ? "+" : ""}${displayAlt.toFixed(1)}°`;
+    dom.stCountdown.textContent = state.dopagakiSuns.length > 0
+      ? "--:--:--"
+      : H.formatCountdown(state.selectedCity.sunrise2027 - now.getTime());
+
+    requestAnimationFrame(render);
+  }
+
+  // Initial welcome message
+  updateStatusUI();
+  terminal.appendLog("hatsuhino.de", "log-dim");
+
+  requestAnimationFrame(render);
+})();
