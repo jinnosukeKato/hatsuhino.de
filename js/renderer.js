@@ -35,8 +35,10 @@
   }
 
   function altToRow(alt) {
-    const clamped = Math.max(-8, Math.min(22, alt));
-    return HORIZON_ROW - (clamped / 15) * 12.2 + 0.5;
+    // At sunrise (alt = -0.833°), cy ≈ 20.0 so the sun's top edge (radius 3.6 + halo)
+    // first touches the row directly above the horizon (y = 16) right at countdown 00:00:00.
+    const clamped = Math.max(-8, Math.min(19, alt));
+    return HORIZON_ROW + 2.32 - (clamped / 15) * 12.2;
   }
 
   function easeOutCubic(t) {
@@ -95,12 +97,13 @@
     if (key === lastFaviconKey) return;
     lastFaviconKey = key;
 
-    // Map solar altitude to sun center Y in 16x16 SVG (horizon at y=11)
-    const sunY = (11.5 - ((Math.max(-6, Math.min(15, bucket)) + 1) / 16) * 7.2).toFixed(1);
-    const sunVisible = bucket > -5.5;
+    // Map solar altitude to sun center Y in 16x16 SVG (horizon at y=11, radius=3.4)
+    // At alt = -0.833°, sunY = 14.4 so its top edge touches y=11 right at sunrise.
+    const sunY = (14.4 - ((Math.max(-0.833, Math.min(18, bucket)) + 0.833) / 18.833) * 9.6).toFixed(1);
+    const sunVisible = bucket >= -1.0;
     const isNight = bucket < -3;
     const sunColor = bucket > 4 ? "#ffe066" : "#ff8c42";
-    const horColor = sunVisible ? "#ffcf87" : "#64748b";
+    const horColor = bucket > -2 ? "#ffcf87" : "#64748b";
 
     const starsSvg = isNight
       ? `<rect x="3" y="3" width="1" height="1" fill="#e2e8f0"/><rect x="11" y="5" width="1" height="1" fill="#94a3b8"/>`
