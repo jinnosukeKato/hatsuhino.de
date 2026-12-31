@@ -768,7 +768,10 @@
 
   function executeCommand(raw) {
     const trimmed = raw.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      appendLog(`${termPrompt.textContent} `, "log-cmd");
+      return;
+    }
 
     if (cmdHistory[cmdHistory.length - 1] !== trimmed) {
       cmdHistory.push(trimmed);
