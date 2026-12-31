@@ -25,16 +25,17 @@
     return Math.asin(Math.max(-1, Math.min(1, sinAlt))) * DEG;
   }
 
-  function computeFirstSunrise2027(city) {
-    const baseUtc = Date.UTC(2027, 0, 1, 0, 0, 0) - city.utcOffset * 3600000;
+  // Find the next upward crossing of -0.833° after fromDate (works for any date/season)
+  function computeNextSunrise(city, fromDate = new Date()) {
+    const startMs = fromDate.getTime();
     const step = 10 * 60 * 1000;
     const targetAlt = -0.833;
 
-    let prevT = baseUtc;
+    let prevT = startMs;
     let prevAlt = getSolarElevation(new Date(prevT), city.lat, city.lon);
 
-    for (let i = 1; i <= 144; i++) {
-      const t = baseUtc + i * step;
+    for (let i = 1; i <= 288; i++) {
+      const t = startMs + i * step;
       const alt = getSolarElevation(new Date(t), city.lat, city.lon);
       if (prevAlt < targetAlt && alt >= targetAlt) {
         let lo = prevT, hi = t;
@@ -51,14 +52,19 @@
       prevT = t;
       prevAlt = alt;
     }
-    return baseUtc + 6.5 * 3600000;
+    return startMs + 24 * 3600000;
+  }
+
+  function getNextSunrise(city, now = new Date()) {
+    const nowMs = now.getTime();
+    if (!city._nextSunrise || nowMs >= city._nextSunrise || city._nextSunrise - nowMs > 48 * 3600000) {
+      city._nextSunrise = computeNextSunrise(city, now);
+    }
+    return city._nextSunrise;
   }
 
   function formatCountdown(ms) {
-    if (ms <= 0) {
-      if (ms > -3600000 * 3) return "SUNRISE IN PROGRESS";
-      return "2027 SUNRISE COMPLETE";
-    }
+    if (ms <= 0) return "SUNRISE IN PROGRESS";
     const totalSec = Math.floor(ms / 1000);
     const d = Math.floor(totalSec / 86400);
     const h = Math.floor((totalSec % 86400) / 3600);
@@ -87,7 +93,8 @@
   }
 
   H.getSolarElevation = getSolarElevation;
-  H.computeFirstSunrise2027 = computeFirstSunrise2027;
+  H.computeNextSunrise = computeNextSunrise;
+  H.getNextSunrise = getNextSunrise;
   H.formatCountdown = formatCountdown;
   H.formatCityTime = formatCityTime;
 })();

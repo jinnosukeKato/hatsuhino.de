@@ -25,12 +25,23 @@
     }
 
     function showCityHelp() {
-      const now = Date.now();
+      const now = new Date();
+      const nowMs = now.getTime();
       appendLog("usage: city <name>  (e.g. city kiritimati / city tokyo)", "log-dim");
       appendLog("cities: " + H.CITIES.map(c => c.id).join("  "), "log-dim");
-      const next = H.CITIES.find(c => c.sunrise2027 > now);
-      if (next) {
-        appendLog(`next 2027 sunrise: ${next.id} (${H.formatCountdown(next.sunrise2027 - now)})`, "log-ok");
+      let soonest = null;
+      let soonestMs = Infinity;
+      for (const c of H.CITIES) {
+        const sr = H.getNextSunrise(c, now);
+        if (sr - nowMs < soonestMs) {
+          soonestMs = sr - nowMs;
+          soonest = c;
+        }
+      }
+      if (soonest) {
+        const soonestDate = new Date(nowMs + soonestMs);
+        const srTime = H.formatCityTime(soonestDate, soonest.tz);
+        appendLog(`next sunrise: ${soonest.id} — ${srTime} local (${H.formatCountdown(soonestMs)})`, "log-ok");
       }
     }
 
@@ -133,7 +144,10 @@
             return;
           }
           actions.setCity(found);
-          appendLog(`synced to ${found.name} (${found.short}) — ${H.formatCountdown(found.sunrise2027 - Date.now())}`, "log-ok");
+          const now = new Date();
+          const nextSr = H.getNextSunrise(found, now);
+          const srTime = H.formatCityTime(new Date(nextSr), found.tz);
+          appendLog(`synced to ${found.name} (${found.short}) — ${srTime} local (${H.formatCountdown(nextSr - now.getTime())})`, "log-ok");
           break;
         }
 

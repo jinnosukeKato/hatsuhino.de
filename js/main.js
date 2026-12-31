@@ -1,11 +1,6 @@
 (() => {
   const H = window.Hatsuhino;
 
-  // Precompute 2027-01-01 sunrise timestamps for all cities
-  H.CITIES.forEach(c => {
-    c.sunrise2027 = H.computeFirstSunrise2027(c);
-  });
-
   // DOM references
   const dom = {
     canvasEl: document.getElementById("aa-canvas"),
@@ -66,7 +61,7 @@
       for (let i = 0; i < n; i++) {
         const isFirst = state.dopagakiSuns.length === 0;
         const cx = isFirst ? renderer.COLS / 2 : 8 + Math.random() * (renderer.COLS - 16);
-        const targetAlt = isFirst ? 7.5 : 3.5 + Math.random() * 11.5;
+        const targetAlt = isFirst ? 10.0 : 6.0 + Math.random() * 11.5;
         const radius = isFirst ? 3.6 : 2.6 + Math.random() * 1.5;
 
         state.dopagakiSuns.push({
@@ -139,7 +134,7 @@
       for (const s of state.dopagakiSuns) {
         const p = Math.min(1, (nowMs - s.startTime) / 1000);
         const eased = renderer.easeOutCubic(p);
-        const curAlt = renderer.lerp(-8, s.targetAlt, eased);
+        const curAlt = renderer.lerp(-4, s.targetAlt, eased);
         if (curAlt > maxAlt) maxAlt = curAlt;
         activeSuns.push({
           cx: s.cx,
@@ -175,9 +170,14 @@
     dom.stCity.textContent = state.selectedCity.short;
     dom.stTime.textContent = H.formatCityTime(now, state.selectedCity.tz);
     dom.stAlt.textContent = `${displayAlt >= 0 ? "+" : ""}${displayAlt.toFixed(1)}°`;
-    dom.stCountdown.textContent = state.dopagakiSuns.length > 0
-      ? "--:--:--"
-      : H.formatCountdown(state.selectedCity.sunrise2027 - now.getTime());
+    if (state.dopagakiSuns.length > 0) {
+      dom.stCountdown.textContent = "--:--:--";
+    } else if (realAlt >= -0.833 && realAlt < 1.5 && state.sunriseTriggered) {
+      dom.stCountdown.textContent = "SUNRISE IN PROGRESS";
+    } else {
+      const nextSr = H.getNextSunrise(state.selectedCity, now);
+      dom.stCountdown.textContent = H.formatCountdown(nextSr - now.getTime());
+    }
 
     requestAnimationFrame(render);
   }
