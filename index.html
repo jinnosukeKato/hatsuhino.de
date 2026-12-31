@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8">
@@ -12,37 +12,52 @@
 
 <body>
   <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <span id="status-dot" class="status-dot"></span>
-        <span class="brand-title">hatsuhino.de</span>
-        <span id="mode-badge" style="color: var(--ui-dim);">SYNC</span>
-      </div>
-      <div class="controls-top">
-        <select id="city-select" aria-label="都市を選択"></select>
-        <button id="bgm-btn" class="bgm-btn" type="button">♫ 春の海: OFF</button>
-      </div>
-    </header>
-
     <main class="stage" id="stage">
-      <pre id="aa-canvas" aria-label="初日の出のASCIIアート"></pre>
+      <pre id="aa-canvas" aria-label="ASCII Sunrise"></pre>
     </main>
 
-    <footer class="bottombar">
-      <div class="telemetry">
-        <span><span class="label">LOC:</span> <span class="val" id="tel-city">TOKYO</span></span>
-        <span><span class="label">TIME:</span> <span class="val" id="tel-time">--:--:--</span></span>
-        <span><span class="label">ALT:</span> <span class="val" id="tel-alt">0.0°</span></span>
-        <span><span class="label">2027初日の出:</span> <span class="val highlight" id="tel-countdown">--:--:--</span></span>
-        <span id="tel-suns-wrap" style="display:none;"><span class="label">SUNS:</span> <span class="val highlight"
-            id="tel-suns">0</span></span>
+    <section class="terminal" id="terminal" aria-label="Command Terminal">
+      <div class="statusline">
+        <span class="st-group">
+          <span class="st-mode" id="st-mode">SYNC</span>
+          <span id="st-city">TOKYO</span>
+          <span class="st-sep">|</span>
+          <span id="st-time">--/-- --:--:--</span>
+        </span>
+        <span class="st-group">
+          <span>ALT <b id="st-alt">0.0°</b></span>
+          <span class="st-sep">|</span>
+          <span id="st-countdown">--:--:--</span>
+          <span id="st-suns-wrap" style="display:none;"><span class="st-sep">|</span> SUNS <b id="st-suns">0</b></span>
+          <span class="st-sep">|</span>
+          <span id="st-bgm">BGM:OFF</span>
+        </span>
       </div>
-      <div class="actions">
-        <button id="dopagaki-btn" class="btn-dopagaki" type="button">⚡ ドパガキモード (+1太陽)</button>
-        <button id="reset-btn" class="btn-reset" type="button">現実に戻る</button>
-        <button id="share-btn" class="btn-share" type="button">Xで共有</button>
+
+      <div class="term-log" id="term-log" role="log" aria-live="polite"></div>
+
+      <form class="term-input-row" id="term-form" autocomplete="off">
+        <label class="prompt" for="term-input" id="term-prompt">hatsuhino.de@tokyo:~$</label>
+        <input
+          type="text"
+          id="term-input"
+          class="term-input"
+          placeholder="dopagaki / city kiritimati / bgm on"
+          spellcheck="false"
+          autocapitalize="off"
+          autocorrect="off"
+          enterkeyhint="send"
+        >
+      </form>
+
+      <div class="quick-cmds" id="quick-cmds" aria-label="Quick Commands">
+        <button type="button" class="qcmd qcmd-dopa" data-cmd="dopagaki">dopagaki</button>
+        <button type="button" class="qcmd" data-cmd="city --help">city --help</button>
+        <button type="button" class="qcmd" data-cmd="city kiritimati">city kiritimati</button>
+        <button type="button" class="qcmd" data-cmd="bgm on" id="qcmd-bgm">bgm on</button>
+        <button type="button" class="qcmd" data-cmd="reset" id="qcmd-reset" style="display:none;">reset</button>
       </div>
-    </footer>
+    </section>
   </div>
 
   <script src="app.js" defer></script>

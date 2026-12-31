@@ -3,21 +3,21 @@
   // 1. World Cities Preset
   // ============================================================
   const CITIES = [
-    { id: "kiritimati", name: "キリバス (世界最速)", short: "KIRITIMATI", lat: 1.8721, lon: -157.4278, tz: "Pacific/Kiritimati", utcOffset: 14 },
-    { id: "auckland", name: "オークランド", short: "AUCKLAND", lat: -36.8485, lon: 174.7633, tz: "Pacific/Auckland", utcOffset: 13 },
-    { id: "sydney", name: "シドニー", short: "SYDNEY", lat: -33.8688, lon: 151.2093, tz: "Australia/Sydney", utcOffset: 11 },
-    { id: "tokyo", name: "東京 (日本)", short: "TOKYO", lat: 35.6762, lon: 139.6503, tz: "Asia/Tokyo", utcOffset: 9 },
-    { id: "seoul", name: "ソウル", short: "SEOUL", lat: 37.5665, lon: 126.9780, tz: "Asia/Seoul", utcOffset: 9 },
-    { id: "bangkok", name: "バンコク", short: "BANGKOK", lat: 13.7563, lon: 100.5018, tz: "Asia/Bangkok", utcOffset: 7 },
-    { id: "delhi", name: "デリー", short: "DELHI", lat: 28.6139, lon: 77.2090, tz: "Asia/Kolkata", utcOffset: 5.5 },
-    { id: "dubai", name: "ドバイ", short: "DUBAI", lat: 25.2048, lon: 55.2708, tz: "Asia/Dubai", utcOffset: 4 },
-    { id: "cairo", name: "カイロ", short: "CAIRO", lat: 30.0444, lon: 31.2357, tz: "Africa/Cairo", utcOffset: 2 },
-    { id: "paris", name: "パリ", short: "PARIS", lat: 48.8566, lon: 2.3522, tz: "Europe/Paris", utcOffset: 1 },
-    { id: "london", name: "ロンドン", short: "LONDON", lat: 51.5074, lon: -0.1278, tz: "Europe/London", utcOffset: 0 },
-    { id: "saopaulo", name: "サンパウロ", short: "SAO PAULO", lat: -23.5505, lon: -46.6333, tz: "America/Sao_Paulo", utcOffset: -3 },
-    { id: "ny", name: "ニューヨーク", short: "NEW YORK", lat: 40.7128, lon: -74.0060, tz: "America/New_York", utcOffset: -5 },
-    { id: "la", name: "ロサンゼルス", short: "LOS ANGELES", lat: 34.0522, lon: -118.2437, tz: "America/Los_Angeles", utcOffset: -8 },
-    { id: "honolulu", name: "ホノルル (世界最遅)", short: "HONOLULU", lat: 21.3069, lon: -157.8583, tz: "Pacific/Honolulu", utcOffset: -10 }
+    { id: "kiritimati", name: "Kiritimati", short: "KIRITIMATI", lat: 1.8721, lon: -157.4278, tz: "Pacific/Kiritimati", utcOffset: 14 },
+    { id: "auckland", name: "Auckland", short: "AUCKLAND", lat: -36.8485, lon: 174.7633, tz: "Pacific/Auckland", utcOffset: 13 },
+    { id: "sydney", name: "Sydney", short: "SYDNEY", lat: -33.8688, lon: 151.2093, tz: "Australia/Sydney", utcOffset: 11 },
+    { id: "tokyo", name: "Tokyo", short: "TOKYO", lat: 35.6762, lon: 139.6503, tz: "Asia/Tokyo", utcOffset: 9 },
+    { id: "seoul", name: "Seoul", short: "SEOUL", lat: 37.5665, lon: 126.9780, tz: "Asia/Seoul", utcOffset: 9 },
+    { id: "bangkok", name: "Bangkok", short: "BANGKOK", lat: 13.7563, lon: 100.5018, tz: "Asia/Bangkok", utcOffset: 7 },
+    { id: "delhi", name: "Delhi", short: "DELHI", lat: 28.6139, lon: 77.2090, tz: "Asia/Kolkata", utcOffset: 5.5 },
+    { id: "dubai", name: "Dubai", short: "DUBAI", lat: 25.2048, lon: 55.2708, tz: "Asia/Dubai", utcOffset: 4 },
+    { id: "cairo", name: "Cairo", short: "CAIRO", lat: 30.0444, lon: 31.2357, tz: "Africa/Cairo", utcOffset: 2 },
+    { id: "paris", name: "Paris", short: "PARIS", lat: 48.8566, lon: 2.3522, tz: "Europe/Paris", utcOffset: 1 },
+    { id: "london", name: "London", short: "LONDON", lat: 51.5074, lon: -0.1278, tz: "Europe/London", utcOffset: 0 },
+    { id: "saopaulo", name: "Sao Paulo", short: "SAO PAULO", lat: -23.5505, lon: -46.6333, tz: "America/Sao_Paulo", utcOffset: -3 },
+    { id: "ny", name: "New York", short: "NEW YORK", lat: 40.7128, lon: -74.0060, tz: "America/New_York", utcOffset: -5 },
+    { id: "la", name: "Los Angeles", short: "LOS ANGELES", lat: 34.0522, lon: -118.2437, tz: "America/Los_Angeles", utcOffset: -8 },
+    { id: "honolulu", name: "Honolulu", short: "HONOLULU", lat: 21.3069, lon: -157.8583, tz: "Pacific/Honolulu", utcOffset: -10 }
   ];
 
   // ============================================================
@@ -94,7 +94,6 @@
 
       this.m2f = m => 440 * Math.pow(2, (m - 69) / 12);
 
-      // Miyako-bushi / Hirajoshi scale in D: D, Eb, G, A, Bb
       this.kotoPattern = [
         50, 57, 62, 63, 67, 69, 74, 69,
         67, 63, 62, 57, 50, 55, 57, 62,
@@ -319,27 +318,21 @@
 
   const canvasEl = document.getElementById("aa-canvas");
   const stageEl = document.getElementById("stage");
-  const citySelect = document.getElementById("city-select");
-  const bgmBtn = document.getElementById("bgm-btn");
-  const dopagakiBtn = document.getElementById("dopagaki-btn");
-  const resetBtn = document.getElementById("reset-btn");
-  const shareBtn = document.getElementById("share-btn");
-  const statusDot = document.getElementById("status-dot");
-  const modeBadge = document.getElementById("mode-badge");
-  const telCity = document.getElementById("tel-city");
-  const telTime = document.getElementById("tel-time");
-  const telAlt = document.getElementById("tel-alt");
-  const telCountdown = document.getElementById("tel-countdown");
-  const telSunsWrap = document.getElementById("tel-suns-wrap");
-  const telSuns = document.getElementById("tel-suns");
-
-  CITIES.forEach(c => {
-    const opt = document.createElement("option");
-    opt.value = c.id;
-    opt.textContent = c.name;
-    if (c.id === selectedCity.id) opt.selected = true;
-    citySelect.appendChild(opt);
-  });
+  const stMode = document.getElementById("st-mode");
+  const stCity = document.getElementById("st-city");
+  const stTime = document.getElementById("st-time");
+  const stAlt = document.getElementById("st-alt");
+  const stCountdown = document.getElementById("st-countdown");
+  const stSunsWrap = document.getElementById("st-suns-wrap");
+  const stSuns = document.getElementById("st-suns");
+  const stBgm = document.getElementById("st-bgm");
+  const termLog = document.getElementById("term-log");
+  const termForm = document.getElementById("term-form");
+  const termInput = document.getElementById("term-input");
+  const termPrompt = document.getElementById("term-prompt");
+  const quickCmds = document.getElementById("quick-cmds");
+  const qcmdBgm = document.getElementById("qcmd-bgm");
+  const qcmdReset = document.getElementById("qcmd-reset");
 
   function fitCanvas() {
     const w = stageEl.clientWidth - 8;
@@ -370,8 +363,8 @@
 
   function formatCountdown(ms) {
     if (ms <= 0) {
-      if (ms > -3600000 * 3) return "観測中 / 日の出済み";
-      return "2027初日の出 完了";
+      if (ms > -3600000 * 3) return "SUNRISE IN PROGRESS";
+      return "2027 SUNRISE COMPLETE";
     }
     const totalSec = Math.floor(ms / 1000);
     const d = Math.floor(totalSec / 86400);
@@ -379,12 +372,12 @@
     const m = Math.floor((totalSec % 3600) / 60);
     const s = totalSec % 60;
     const pad = n => String(n).padStart(2, "0");
-    return d > 0 ? `あと ${d}日 ${pad(h)}:${pad(m)}:${pad(s)}` : `あと ${pad(h)}:${pad(m)}:${pad(s)}`;
+    return d > 0 ? `SUNRISE IN ${d}d ${pad(h)}:${pad(m)}:${pad(s)}` : `SUNRISE IN ${pad(h)}:${pad(m)}:${pad(s)}`;
   }
 
   function formatCityTime(date, tz) {
     try {
-      return new Intl.DateTimeFormat("ja-JP", {
+      const parts = new Intl.DateTimeFormat("en-US", {
         timeZone: tz,
         month: "2-digit",
         day: "2-digit",
@@ -392,7 +385,9 @@
         minute: "2-digit",
         second: "2-digit",
         hour12: false
-      }).format(date);
+      }).formatToParts(date);
+      const get = type => parts.find(p => p.type === type)?.value ?? "00";
+      return `${get("month")}/${get("day")} ${get("hour")}:${get("minute")}:${get("second")}`;
     } catch {
       return date.toTimeString().slice(0, 8);
     }
@@ -558,92 +553,320 @@
 
     canvasEl.innerHTML = lines.join("\n");
 
-    telCity.textContent = selectedCity.short;
-    telTime.textContent = formatCityTime(now, selectedCity.tz);
-    telAlt.textContent = `${displayAlt >= 0 ? "+" : ""}${displayAlt.toFixed(1)}°`;
-    telCountdown.textContent = dopagakiSuns.length > 0
-      ? "1.0s 強制摂取済み"
+    stCity.textContent = selectedCity.short;
+    stTime.textContent = formatCityTime(now, selectedCity.tz);
+    stAlt.textContent = `${displayAlt >= 0 ? "+" : ""}${displayAlt.toFixed(1)}°`;
+    stCountdown.textContent = dopagakiSuns.length > 0
+      ? "1.0s INSTANT SUNRISE"
       : formatCountdown(selectedCity.sunrise2027 - now.getTime());
 
     requestAnimationFrame(render);
   }
 
   // ============================================================
-  // 6. Interactions
+  // 6. Terminal Command Shell
   // ============================================================
-  function updateBgmUI() {
-    bgmBtn.textContent = synth.playing ? "♫ 春の海: ON" : "♫ 春の海: OFF";
-    bgmBtn.classList.toggle("on", synth.playing);
+  const cmdHistory = [];
+  let historyIdx = -1;
+
+  function appendLog(text, cls = "") {
+    const div = document.createElement("div");
+    div.className = `log-line ${cls}`.trim();
+    div.textContent = text;
+    termLog.appendChild(div);
+    while (termLog.children.length > 40) {
+      termLog.removeChild(termLog.firstChild);
+    }
+    termLog.scrollTop = termLog.scrollHeight;
   }
 
-  function ensureAutoBgm() {
-    if (!synth.playing && !synth.userMuted) {
-      synth.start();
-      updateBgmUI();
+  function updateStatusUI() {
+    if (dopagakiSuns.length > 0) {
+      stMode.textContent = `DOPAGAKI x${dopagakiSuns.length}`;
+      stMode.classList.add("dopagaki");
+      stSunsWrap.style.display = "inline";
+      stSuns.textContent = String(dopagakiSuns.length);
+      qcmdReset.style.display = "inline-block";
+    } else {
+      stMode.textContent = "SYNC";
+      stMode.classList.remove("dopagaki");
+      stSunsWrap.style.display = "none";
+      qcmdReset.style.display = "none";
+    }
+    stBgm.textContent = synth.playing ? "BGM:ON" : "BGM:OFF";
+    stBgm.style.color = synth.playing ? "#fde68a" : "";
+    const nextBgmCmd = synth.playing ? "bgm off" : "bgm on";
+    qcmdBgm.dataset.cmd = nextBgmCmd;
+    qcmdBgm.textContent = nextBgmCmd;
+    termPrompt.textContent = `hatsuhino.de@${selectedCity.id}:~$`;
+  }
+
+  function unlockAudio() {
+    synth.init();
+  }
+
+  function spawnDopagakiSuns(count = 1) {
+    const n = Math.max(1, Math.min(20, count));
+    for (let i = 0; i < n; i++) {
+      const isFirst = dopagakiSuns.length === 0;
+      const cx = isFirst ? COLS / 2 : 8 + Math.random() * (COLS - 16);
+      const targetAlt = isFirst ? 7.5 : 3.5 + Math.random() * 11.5;
+      const radius = isFirst ? 3.6 : 2.6 + Math.random() * 1.5;
+
+      dopagakiSuns.push({
+        cx,
+        startTime: performance.now() + i * 70,
+        targetAlt,
+        radius
+      });
+    }
+    synth.playSunPopSE(dopagakiSuns.length);
+    updateStatusUI();
+    appendLog(`dopagaki: +${n} sun${n > 1 ? "s" : ""} (total: ${dopagakiSuns.length})`, "log-ok");
+  }
+
+  function findCity(query) {
+    const q = query.toLowerCase();
+    return CITIES.find(c =>
+      c.id === q ||
+      c.short.toLowerCase() === q ||
+      c.name.toLowerCase() === q ||
+      c.id.startsWith(q) ||
+      c.short.toLowerCase().includes(q) ||
+      c.name.toLowerCase().includes(q)
+    );
+  }
+
+  function showCityHelp() {
+    const now = Date.now();
+    appendLog("usage: city <name>  (e.g. city kiritimati / city tokyo)", "log-dim");
+    appendLog("cities: " + CITIES.map(c => c.id).join("  "), "log-dim");
+    const next = CITIES.find(c => c.sunrise2027 > now);
+    if (next) {
+      appendLog(`next 2027 sunrise: ${next.id} (${formatCountdown(next.sunrise2027 - now)})`, "log-ok");
     }
   }
 
-  bgmBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    synth.toggle();
-    updateBgmUI();
+  function showCommandHelp(target) {
+    switch (target) {
+      case "dopagaki":
+      case "dopa":
+      case "d":
+      case "sun":
+        appendLog("NAME: dopagaki - trigger instant 1.0s sunrise", "log-dim");
+        appendLog("USAGE: dopagaki [count (1-20)]  — spawns additional suns on each run", "log-dim");
+        break;
+      case "city":
+      case "loc":
+      case "tz":
+      case "cd":
+        showCityHelp();
+        break;
+      case "bgm":
+      case "music":
+        appendLog("NAME: bgm - control chiptune BGM", "log-dim");
+        appendLog("USAGE: bgm on | bgm off", "log-dim");
+        break;
+      case "reset":
+      case "sync":
+      case "real":
+        appendLog("NAME: reset - clear spawned suns and return to real-time sync", "log-dim");
+        appendLog("USAGE: reset", "log-dim");
+        break;
+      case "clear":
+        appendLog("NAME: clear - clear terminal output log", "log-dim");
+        appendLog("USAGE: clear", "log-dim");
+        break;
+      case "":
+        appendLog("What manual page do you want? (e.g. man dopagaki, man city, man bgm)", "log-dim");
+        break;
+      default:
+        appendLog(`No manual entry for ${target}`, "log-err");
+    }
+  }
+
+  function executeCommand(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+
+    if (cmdHistory[cmdHistory.length - 1] !== trimmed) {
+      cmdHistory.push(trimmed);
+    }
+    historyIdx = cmdHistory.length;
+
+    appendLog(`${termPrompt.textContent} ${trimmed}`, "log-cmd");
+
+    const parts = trimmed.split(/\s+/);
+    const cmd = parts[0].toLowerCase();
+    const arg = parts.slice(1).join(" ");
+    const isHelpFlag = arg === "--help" || arg === "-h";
+
+    unlockAudio();
+
+    switch (cmd) {
+      case "dopagaki":
+      case "dopa":
+      case "d":
+      case "sun":
+      case "+1": {
+        if (isHelpFlag) {
+          showCommandHelp("dopagaki");
+          return;
+        }
+        const count = arg ? parseInt(arg, 10) : 1;
+        if (Number.isNaN(count) || count < 1) {
+          appendLog("usage: dopagaki [count (1-20)]", "log-err");
+          return;
+        }
+        spawnDopagakiSuns(count);
+        break;
+      }
+
+      case "city":
+      case "loc":
+      case "tz":
+      case "cd": {
+        if (isHelpFlag) {
+          showCityHelp();
+          return;
+        }
+        if (!arg) {
+          appendLog("usage: city <name>  (run 'city --help' for list)", "log-err");
+          return;
+        }
+        const found = findCity(arg);
+        if (!found) {
+          appendLog(`city not found: ${arg} (run 'city --help' for list)`, "log-err");
+          return;
+        }
+        selectedCity = found;
+        updateStatusUI();
+        const now = new Date();
+        appendLog(`synced to ${found.name} (${found.short}) — ${formatCountdown(found.sunrise2027 - now.getTime())}`, "log-ok");
+        break;
+      }
+
+      case "bgm":
+      case "music": {
+        if (isHelpFlag) {
+          showCommandHelp("bgm");
+          return;
+        }
+        const sub = arg.toLowerCase();
+        if (sub === "on") {
+          synth.start();
+        } else if (sub === "off") {
+          synth.stop(true);
+        } else {
+          appendLog("usage: bgm <on|off>", "log-err");
+          return;
+        }
+        updateStatusUI();
+        appendLog(`BGM: ${synth.playing ? "ON" : "OFF"}`, "log-ok");
+        break;
+      }
+
+      case "reset":
+      case "sync":
+      case "real": {
+        if (isHelpFlag) {
+          showCommandHelp("reset");
+          return;
+        }
+        dopagakiSuns = [];
+        updateStatusUI();
+        appendLog(`returned to real-time solar sync (${selectedCity.short})`, "log-ok");
+        break;
+      }
+
+      case "clear": {
+        if (isHelpFlag) {
+          showCommandHelp("clear");
+          return;
+        }
+        termLog.innerHTML = "";
+        break;
+      }
+
+      case "man": {
+        showCommandHelp(arg.toLowerCase());
+        break;
+      }
+
+      default:
+        appendLog(`command not found: ${cmd}`, "log-err");
+    }
+  }
+
+  // Tab completion
+  const BASE_CMDS = ["dopagaki", "city", "bgm", "reset", "clear", "man"];
+  termInput.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp") {
+      if (cmdHistory.length > 0 && historyIdx > 0) {
+        e.preventDefault();
+        historyIdx--;
+        termInput.value = cmdHistory[historyIdx];
+      }
+    } else if (e.key === "ArrowDown") {
+      if (historyIdx < cmdHistory.length - 1) {
+        e.preventDefault();
+        historyIdx++;
+        termInput.value = cmdHistory[historyIdx];
+      } else {
+        historyIdx = cmdHistory.length;
+        termInput.value = "";
+      }
+    } else if (e.key === "Tab") {
+      e.preventDefault();
+      const val = termInput.value;
+      const parts = val.split(/\s+/);
+      if (parts.length === 1) {
+        const match = BASE_CMDS.find(c => c.startsWith(parts[0].toLowerCase()));
+        if (match) termInput.value = match + (["city", "bgm", "man"].includes(match) ? " " : "");
+      } else if (parts[0].toLowerCase() === "city" && parts.length === 2) {
+        const sub = parts[1].toLowerCase();
+        if ("--help".startsWith(sub) && sub.startsWith("-")) {
+          termInput.value = "city --help";
+        } else {
+          const match = CITIES.find(c => c.id.startsWith(sub));
+          if (match) termInput.value = `city ${match.id}`;
+        }
+      } else if (parts[0].toLowerCase() === "bgm" && parts.length === 2) {
+        const match = ["on", "off"].find(s => s.startsWith(parts[1].toLowerCase()));
+        if (match) termInput.value = `bgm ${match}`;
+      } else if (parts[0].toLowerCase() === "man" && parts.length === 2) {
+        const match = ["dopagaki", "city", "bgm", "reset", "clear"].find(s => s.startsWith(parts[1].toLowerCase()));
+        if (match) termInput.value = `man ${match}`;
+      }
+    }
   });
 
-  citySelect.addEventListener("change", () => {
-    const found = CITIES.find(c => c.id === citySelect.value);
-    if (found) selectedCity = found;
-    ensureAutoBgm();
+  termForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = termInput.value;
+    termInput.value = "";
+    executeCommand(val);
   });
 
-  dopagakiBtn.addEventListener("click", () => {
-    ensureAutoBgm();
-
-    const isFirst = dopagakiSuns.length === 0;
-    const cx = isFirst
-      ? COLS / 2
-      : 8 + Math.random() * (COLS - 16);
-    const targetAlt = isFirst
-      ? 7.5
-      : 3.5 + Math.random() * 11.5;
-    const radius = isFirst
-      ? 3.6
-      : 2.6 + Math.random() * 1.5;
-
-    dopagakiSuns.push({
-      cx,
-      startTime: performance.now(),
-      targetAlt,
-      radius
-    });
-
-    synth.playSunPopSE(dopagakiSuns.length);
-
-    statusDot.classList.add("dopagaki");
-    modeBadge.textContent = `DOPAGAKI x${dopagakiSuns.length}`;
-    modeBadge.style.color = "#ff8c42";
-    telSunsWrap.style.display = "inline";
-    telSuns.textContent = String(dopagakiSuns.length);
-    resetBtn.classList.add("visible");
+  quickCmds.addEventListener("click", (e) => {
+    const btn = e.target.closest(".qcmd");
+    if (!btn) return;
+    const cmd = btn.getAttribute("data-cmd");
+    if (cmd) executeCommand(cmd);
+    termInput.focus();
   });
 
-  resetBtn.addEventListener("click", () => {
-    dopagakiSuns = [];
-    statusDot.classList.remove("dopagaki");
-    modeBadge.textContent = "SYNC";
-    modeBadge.style.color = "var(--ui-dim)";
-    telSunsWrap.style.display = "none";
-    resetBtn.classList.remove("visible");
+  // Clicking empty stage focuses terminal input (desktop convenience) & unlocks audio context
+  document.addEventListener("pointerdown", (e) => {
+    unlockAudio();
+    if (!e.target.closest(".terminal") && window.innerWidth > 600) {
+      termInput.focus();
+    }
   });
 
-  shareBtn.addEventListener("click", () => {
-    const text = dopagakiSuns.length > 0
-      ? `ドパガキモードで2027年の初日の出を${dopagakiSuns.length}個摂取しました ☀\nhttps://hatsuhino.de/`
-      : `${selectedCity.name}のリアルタイム初日の出を待機中 ☀\nhttps://hatsuhino.de/`;
-    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-  });
-
-  document.addEventListener("pointerdown", ensureAutoBgm, { once: true });
+  // Initial welcome message
+  updateStatusUI();
+  appendLog("hatsuhino.de", "log-dim");
 
   requestAnimationFrame(render);
 })();
