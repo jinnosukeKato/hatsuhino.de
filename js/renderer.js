@@ -50,7 +50,7 @@
     return ch;
   }
 
-  function updateSkyGradient(alt) {
+  function getSkyColors(alt) {
     let k0 = SKY_KEYS[0];
     let k1 = SKY_KEYS[SKY_KEYS.length - 1];
     if (alt <= k0.alt) {
@@ -69,14 +69,59 @@
     const span = k1.alt - k0.alt;
     const t = span === 0 ? 0 : (alt - k0.alt) / span;
 
-    const top = [0, 1, 2].map(i => lerp(k0.top[i], k1.top[i], t));
-    const mid = [0, 1, 2].map(i => lerp(k0.mid[i], k1.mid[i], t));
-    const bot = [0, 1, 2].map(i => lerp(k0.bot[i], k1.bot[i], t));
+    return {
+      top: rgbStr([0, 1, 2].map(i => lerp(k0.top[i], k1.top[i], t))),
+      mid: rgbStr([0, 1, 2].map(i => lerp(k0.mid[i], k1.mid[i], t))),
+      bot: rgbStr([0, 1, 2].map(i => lerp(k0.bot[i], k1.bot[i], t)))
+    };
+  }
 
+  function updateSkyGradient(alt) {
+    const colors = getSkyColors(alt);
     const root = document.documentElement.style;
-    root.setProperty("--bg-top", rgbStr(top));
-    root.setProperty("--bg-mid", rgbStr(mid));
-    root.setProperty("--bg-bot", rgbStr(bot));
+    root.setProperty("--bg-top", colors.top);
+    root.setProperty("--bg-mid", colors.mid);
+    root.setProperty("--bg-bot", colors.bot);
+    return colors;
+  }
+
+  const faviconEl = document.getElementById("favicon");
+  let lastFaviconKey = "";
+
+  function updateFavicon(alt, colors) {
+    if (!faviconEl) return;
+    const bucket = Math.round(Math.max(-14, Math.min(16, alt)) * 2) / 2;
+    const key = String(bucket);
+    if (key === lastFaviconKey) return;
+    lastFaviconKey = key;
+
+    // Map solar altitude to sun center Y in 16x16 SVG (horizon at y=11)
+    const sunY = (11.5 - ((Math.max(-6, Math.min(15, bucket)) + 1) / 16) * 7.2).toFixed(1);
+    const sunVisible = bucket > -5.5;
+    const isNight = bucket < -3;
+    const sunColor = bucket > 4 ? "#ffe066" : "#ff8c42";
+    const horColor = sunVisible ? "#ffcf87" : "#64748b";
+
+    const starsSvg = isNight
+      ? `<rect x="3" y="3" width="1" height="1" fill="#e2e8f0"/><rect x="11" y="5" width="1" height="1" fill="#94a3b8"/>`
+      : "";
+    const sunSvg = sunVisible
+      ? `<circle cx="8" cy="${sunY}" r="3.4" fill="${sunColor}" clip-path="url(#c)"/>`
+      : "";
+    const refSvg = bucket > -2
+      ? `<rect x="5" y="13" width="6" height="1" fill="${sunColor}" opacity="0.75"/><rect x="6" y="14.5" width="4" height="0.8" fill="${sunColor}" opacity="0.45"/>`
+      : "";
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">` +
+      `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">` +
+      `<stop offset="0%" stop-color="${colors.top}"/><stop offset="100%" stop-color="${colors.bot}"/>` +
+      `</linearGradient><clipPath id="c"><rect width="16" height="11"/></clipPath></defs>` +
+      `<rect width="16" height="16" rx="3" fill="url(#g)"/>` +
+      `${starsSvg}${sunSvg}` +
+      `<rect y="11" width="16" height="5" fill="#050a16" opacity="0.5"/>` +
+      `<rect y="11" width="16" height="1" fill="${horColor}"/>${refSvg}</svg>`;
+
+    faviconEl.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
   }
 
   function createRenderer(canvasEl, stageEl) {
@@ -90,7 +135,8 @@
     }
 
     function drawFrame(activeSuns, displayAlt, tSec) {
-      updateSkyGradient(displayAlt);
+      const colors = updateSkyGradient(displayAlt);
+      updateFavicon(displayAlt, colors);
 
       const starAlpha = Math.max(0, Math.min(1, (-displayAlt - 1) / 8));
       const lines = [];
