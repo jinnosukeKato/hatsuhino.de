@@ -336,7 +336,6 @@
   const termPrompt = document.getElementById("term-prompt");
   const quickCmds = document.getElementById("quick-cmds");
   const qcmdBgm = document.getElementById("qcmd-bgm");
-  const qcmdReset = document.getElementById("qcmd-reset");
 
   function fitCanvas() {
     const w = stageEl.clientWidth - 8;
@@ -598,11 +597,9 @@
     if (dopagakiSuns.length > 0) {
       stMode.textContent = "UNSYNC";
       stMode.classList.add("unsync");
-      qcmdReset.style.display = "inline-block";
     } else {
       stMode.textContent = "SYNC";
       stMode.classList.remove("unsync");
-      qcmdReset.style.display = "none";
     }
     stBgm.textContent = synth.enabled ? "BGM:ON" : "BGM:OFF";
     stBgm.style.color = synth.enabled ? "#fde68a" : "";
@@ -636,7 +633,7 @@
     }
     synth.playSunPopSE(dopagakiSuns.length);
     updateStatusUI();
-    appendLog("dopagaki: sunrise triggered", "log-ok");
+    appendLog("sunrise: triggered for DOPAGAKI", "log-ok");
   }
 
   function findCity(query) {
@@ -663,12 +660,13 @@
 
   function showCommandHelp(target) {
     switch (target) {
+      case "sunrise":
       case "dopagaki":
       case "dopa":
       case "d":
       case "sun":
-        appendLog("NAME: dopagaki - trigger instant 1.0s sunrise", "log-dim");
-        appendLog("USAGE: dopagaki", "log-dim");
+        appendLog("NAME: sunrise - trigger instant 1.0s sunrise", "log-dim");
+        appendLog("USAGE: sunrise", "log-dim");
         break;
       case "city":
       case "loc":
@@ -692,7 +690,7 @@
         appendLog("USAGE: clear", "log-dim");
         break;
       case "":
-        appendLog("What manual page do you want? (e.g. man dopagaki, man city, man bgm)", "log-dim");
+        appendLog("What manual page do you want? (e.g. man sunrise, man city, man bgm)", "log-dim");
         break;
       default:
         appendLog(`No manual entry for ${target}`, "log-err");
@@ -718,18 +716,19 @@
     unlockAudio();
 
     switch (cmd) {
+      case "sunrise":
       case "dopagaki":
       case "dopa":
       case "d":
       case "sun":
       case "+1": {
         if (isHelpFlag) {
-          showCommandHelp("dopagaki");
+          showCommandHelp("sunrise");
           return;
         }
         const count = arg ? parseInt(arg, 10) : 1;
         if (Number.isNaN(count) || count < 1) {
-          appendLog("usage: dopagaki [count (1-20)]", "log-err");
+          appendLog("usage: sunrise", "log-err");
           return;
         }
         spawnDopagakiSuns(count);
@@ -820,7 +819,7 @@
   }
 
   // Tab completion
-  const BASE_CMDS = ["dopagaki", "city", "bgm", "reset", "clear", "man"];
+  const BASE_CMDS = ["city", "bgm", "sunrise", "reset", "clear", "man"];
   termInput.addEventListener("keydown", (e) => {
     if (e.key === "ArrowUp") {
       if (cmdHistory.length > 0 && historyIdx > 0) {
@@ -856,7 +855,7 @@
         const match = ["on", "off"].find(s => s.startsWith(parts[1].toLowerCase()));
         if (match) termInput.value = `bgm ${match}`;
       } else if (parts[0].toLowerCase() === "man" && parts.length === 2) {
-        const match = ["dopagaki", "city", "bgm", "reset", "clear"].find(s => s.startsWith(parts[1].toLowerCase()));
+        const match = ["city", "bgm", "sunrise", "reset", "clear"].find(s => s.startsWith(parts[1].toLowerCase()));
         if (match) termInput.value = `man ${match}`;
       }
     }
