@@ -91,8 +91,23 @@
     }
   }
 
+  function isNewYearsDay(date, tz) {
+    try {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: tz,
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(date);
+      const get = type => parts.find(p => p.type === type)?.value;
+      return get("month") === "01" && get("day") === "01";
+    } catch {
+      return date.getMonth() === 0 && date.getDate() === 1;
+    }
+  }
+
   H.getSolarElevation = getSolarElevation;
   H.getNextSunrise = getNextSunrise;
   H.formatCountdown = formatCountdown;
   H.formatCityTime = formatCityTime;
+  H.isNewYearsDay = isNewYearsDay;
 })();

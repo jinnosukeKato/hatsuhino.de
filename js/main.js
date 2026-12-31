@@ -146,7 +146,7 @@
 
     if (state.spawnedSuns.length === 0) {
       const realSunUp = realAlt >= -0.833;
-      if (state.prevRealSunUp === false && realSunUp) {
+      if (state.prevRealSunUp === false && realSunUp && H.isNewYearsDay(now, state.selectedCity.tz)) {
         state.sunriseTriggered = true;
       } else if (!realSunUp) {
         state.sunriseTriggered = false;
